@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ultimate Texas Hold'em · 训练桌</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --wood: #1a0f0a;
+      --wood-light: #2d1810;
+      --velvet: #3d0a12;
+      --felt: #0d4d32;
+      --felt-mid: #0a3d28;
+      --felt-dark: #062818;
+      --gold: #d4af37;
+      --gold-light: #f0d78c;
+      --gold-dark: #8b6914;
+      --cream: #f5f0e6;
+      --cream-muted: #c4b8a8;
+      --danger: #c0392b;
+      --success: #27ae60;
+      --card-w: 58px;
+      --card-h: 82px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Inter", system-ui, sans-serif;
+      color: var(--cream);
+      background:
+        radial-gradient(ellipse 120% 80% at 50% 0%, rgba(80, 20, 30, 0.45), transparent 50%),
+        linear-gradient(180deg, var(--wood-light) 0%, var(--wood) 40%, #0a0604 100%);
+      padding: 12px;
+    }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--cream-muted);
+      opacity: 0.85;
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      gap: 10px;
+    }
+
+    /* —— Top bar —— */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: linear-gradient(180deg, rgba(45, 24, 16, 0.95), rgba(26, 15, 10, 0.98));
+      border: 1px solid var(--gold-dark);
+      border-radius: 4px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(212, 175, 55, 0.15);
+    }
+
+    .table-title {
+      font-family: "Cinzel", serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--gold-light);
+      letter-spacing: 0.08em;
+    }
+
+    .table-sub {
+      font-size: 11px;
+      color: var(--cream-muted);
+      margin-top: 2px;
+    }
+
+    .bankroll-block {
+      text-align: center;
+    }
+
+    .bankroll-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--cream-muted);
+    }
+
+    .bankroll-value {
+      font-family: "Cinzel", serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      text-shadow: 0 0 20px rgba(212, 175, 55, 0.35);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .phase-badge {
+      padding: 6px 12px;
+      font-size: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: rgba(13, 77, 50, 0.5);
+      color: var(--gold-light);
+      border-radius: 2px;
+    }
+
+    .pill-stat {
+      font-size: 11px;
+      color: var(--cream-muted);
+    }
+
+    .pill-stat strong { color: var(--cream); }
+
+    .delta.positive { color: var(--success); }
+    .delta.negative { color: #e74c3c; }
+
+    /* —— Main layout —— */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* —— Table —— */
+    .table-wrap {
+      position: relative;
+      padding: 8px;
+      background: linear-gradient(145deg, #4a3020, #2a1810);
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .table-felt {
+      position: relative;
+      border-radius: 200px / 80px;
+      padding: 20px 24px 24px;
+      background:
+        radial-gradient(ellipse 90% 70% at 50% 35%, var(--felt), var(--felt-mid) 50%, var(--felt-dark) 100%);
+      border: 4px solid var(--gold-dark);
+      box-shadow:
+        inset 0 0 60px rgba(0, 0, 0, 0.45),
+        inset 0 2px 0 rgba(255, 255, 255, 0.06),
+        0 0 0 2px #1a0f0a;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-rail-text {
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(212, 175, 55, 0.55);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .card-shoe {
+      position: absolute;
+      top: 12px;
+      right: 20px;
+      width: 36px;
+      height: 48px;
+      background: linear-gradient(135deg, #1a1a1a, #333);
+      border: 2px solid var(--gold-dark);
+      border-radius: 4px;
+      box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.5);
+      opacity: 0.9;
+    }
+
+    .card-shoe::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      right: 4px;
+      height: 6px;
+      background: var(--gold-dark);
+      border-radius: 1px;
+    }
+
+    .zone-label {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(245, 240, 230, 0.45);
+      margin-bottom: 4px;
+    }
+
+    .hand-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      min-height: calc(var(--card-h) + 8px);
+    }
+
+    .board-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 0;
+    }
+
+    /* Cards */
+    .card {
+      width: var(--card-w);
+      height: var(--card-h);
+      border-radius: 6px;
+      background: linear-gradient(160deg, #fffef8, #e8e4dc);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px;
+      color: #1a1a1a;
+      font-weight: 700;
+      position: relative;
+      transform-origin: center bottom;
+    }
+
+    .card.red { color: #9b1c1c; }
+    .card .rank { font-size: 17px; line-height: 1; }
+    .card .suit { font-size: 14px; align-self: flex-end; }
+    .card .center-suit {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      opacity: 0.12;
+    }
+
+    .card.back {
+      background: linear-gradient(145deg, #8b0000 0%, #4a0000 50%, #2d0000 100%);
+      border: 1px solid var(--gold-dark);
+    }
+
+    .card.back::before {
+      content: "♦";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: rgba(212, 175, 55, 0.35);
+    }
+
+    .card-placeholder {
+      width: var(--card-w);
+      height: var(--card-h);
+      border-radius: 6px;
+      border: 1px dashed rgba(212, 175, 55, 0.25);
+      opacity: 0.35;
+    }
+
+    .card.deal-in {
+      animation: dealIn 0.35s ease-out forwards;
+    }
+
+    .card.card-reveal {
+      animation: cardFlip 0.45s ease-out forwards;
+    }
+
+    .card.highlight {
+      box-shadow: 0 0 0 3px var(--gold-light), 0 4px 16px rgba(212, 175, 55, 0.5);
+    }
+
+    @keyframes dealIn {
+      from {
+        opacity: 0;
+        transform: translateY(-40px) scale(0.85);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes cardFlip {
+      0% { transform: rotateY(90deg) scale(0.9); opacity: 0; }
+      100% { transform: rotateY(0) scale(1); opacity: 1; }
+    }
+
+    /* Bet spots */
+    .bet-spots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 520px;
+      margin: 8px 0;
+    }
+
+    .bet-spot {
+      position: relative;
+      aspect-ratio: 1.1;
+      max-height: 72px;
+      border-radius: 50%;
+      border: 2px solid rgba(212, 175, 55, 0.45);
+      background: rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .bet-spot.has-bet {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.08);
+    }
+
+    .bet-spot.win-flash {
+      animation: spotWin 0.6s ease;
+    }
+
+    .bet-spot.lose-flash {
+      animation: spotLose 0.6s ease;
+    }
+
+    @keyframes spotWin {
+      0%, 100% { box-shadow: 0 0 0 0 transparent; }
+      50% { box-shadow: 0 0 20px rgba(39, 174, 96, 0.6); border-color: var(--success); }
+    }
+
+    @keyframes spotLose {
+      0%, 100% { box-shadow: 0 0 0 0 transparent; }
+      50% { box-shadow: 0 0 16px rgba(192, 57, 43, 0.5); border-color: var(--danger); }
+    }
+
+    .bet-spot-name {
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    .bet-spot-amount {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--cream);
+      margin-top: 2px;
+    }
+
+    .chip-stack {
+      position: absolute;
+      bottom: -4px;
+      display: flex;
+      gap: -4px;
+    }
+
+    .mini-chip {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, 0.5);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .mini-chip.red { background: #c0392b; }
+    .mini-chip.blue { background: #2980b9; }
+    .mini-chip.green { background: #27ae60; }
+    .mini-chip.black { background: #2c3e50; }
+
+    .flying-chip {
+      position: fixed;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 3px dashed rgba(255, 255, 255, 0.6);
+      background: var(--gold);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      pointer-events: none;
+      transition: left 0.5s cubic-bezier(0.25, 0.8, 0.25, 1),
+                  top 0.5s cubic-bezier(0.25, 0.8, 0.25, 1),
+                  opacity 0.3s;
+    }
+
+    /* Controls dock */
+    .controls-dock {
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .bet-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+    }
+
+    .field-label {
+      font-size: 11px;
+      color: var(--cream-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    input[type="number"] {
+      width: 72px;
+      padding: 6px 8px;
+      border: 1px solid var(--gold-dark);
+      border-radius: 2px;
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--cream);
+      font-size: 13px;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .chip-quick {
+      display: flex;
+      gap: 4px;
+    }
+
+    .chip-btn {
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--gold-dark);
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-light);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover { background: rgba(212, 175, 55, 0.25); }
+
+    .btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.1s;
+      text-transform: uppercase;
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn:not(:disabled):hover { filter: brightness(1.08); }
+    .btn:not(:disabled):active { transform: scale(0.98); }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #e8c547, var(--gold) 50%, var(--gold-dark));
+      color: #1a0f0a;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--gold-light);
+    }
+
+    .btn-check {
+      background: linear-gradient(180deg, #3d5a6c, #2c3e50);
+      color: var(--cream);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-fold {
+      background: linear-gradient(180deg, #922b21, #641e16);
+      color: var(--cream);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .log-bar {
+      margin-top: 10px;
+      min-height: 22px;
+      font-size: 12px;
+      text-align: center;
+      color: var(--cream-muted);
+    }
+
+    .highlight-win { color: var(--success); font-weight: 600; }
+    .highlight-lose { color: #e74c3c; font-weight: 600; }
+
+    /* Sidebar */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-card {
+      padding: 12px;
+      background: linear-gradient(180deg, rgba(45, 24, 16, 0.9), rgba(26, 15, 10, 0.95));
+      border: 1px solid var(--gold-dark);
+      border-radius: 4px;
+    }
+
+    .panel-card h3 {
+      font-family: "Cinzel", serif;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 2px 0;
+      color: var(--cream-muted);
+    }
+
+    .stat-row span:last-child { color: var(--cream); font-weight: 600; }
+
+    .recent-list {
+      max-height: 140px;
+      overflow-y: auto;
+      font-size: 11px;
+    }
+
+    .recent-item {
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .recent-item.win { color: var(--success); }
+    .recent-item.lose { color: #e74c3c; }
+
+    .paytable {
+      font-size: 10px;
+    }
+
+    .paytable-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 4px;
+      padding: 2px 0;
+      color: var(--cream-muted);
+    }
+
+    .paytable-header {
+      color: var(--gold-light);
+      font-weight: 600;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      margin-bottom: 4px;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s, visibility 0.25s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: linear-gradient(180deg, #2d1810, #1a0f0a);
+      border: 2px solid var(--gold);
+      border-radius: 4px;
+      padding: 24px 28px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+      transform: scale(0.92);
+      transition: transform 0.25s;
+    }
+
+    .modal-overlay.open .modal {
+      transform: scale(1);
+    }
+
+    .modal h2 {
+      font-family: "Cinzel", serif;
+      color: var(--gold-light);
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .modal p {
+      font-size: 13px;
+      color: var(--cream-muted);
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .buyin-presets {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .settlement-detail {
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .settlement-delta {
+      font-family: "Cinzel", serif;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .settlement-delta.win { color: var(--success); }
+    .settlement-delta.lose { color: #e74c3c; }
+
+    .table-wrap.anim-lock {
+      pointer-events: none;
+      opacity: 0.98;
+    }
+  </style>
+</head>
+<body>
+  <p class="disclaimer">仅供娱乐与策略训练 · 虚拟筹码无真实价值 · Virtual chips only</p>
+
+  <div class="app">
+    <header class="top-bar">
+      <div>
+        <div class="table-title">Ultimate Texas Hold'em</div>
+        <div class="table-sub">Table UTH-01 · Min 10 / Max 500 · Pay Table UTH-01</div>
+      </div>
+      <div class="bankroll-block">
+        <div class="bankroll-label">Chips 筹码</div>
+        <div class="bankroll-value" id="bankroll-display">1000</div>
+      </div>
+      <div class="top-actions">
+        <span class="pill-stat">本局 <span id="delta-display" class="delta">0</span></span>
+        <span class="pill-stat">局数 <strong id="hands-played-display">0</strong></span>
+        <span class="pill-stat">胜率 <strong id="win-rate-display">0%</strong></span>
+        <div id="phase-chip" class="phase-badge" data-phase="betting">等待下注</div>
+        <button type="button" id="sound-toggle" class="btn btn-outline" style="padding:6px 10px;font-size:10px;">音效 关</button>
+        <button type="button" id="buyin-open" class="btn btn-outline">Buy-in 带入</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <div class="table-wrap" id="table-wrap">
+        <div class="table-felt">
+          <div class="card-shoe" aria-hidden="true"></div>
+          <p class="table-rail-text">Player-Dealer Only Plays With a Pair or Higher</p>
+
+          <div>
+            <div class="zone-label">Dealer 庄家</div>
+            <div class="hand-row" id="dealer-hand"></div>
+          </div>
+
+          <div>
+            <div class="zone-label">Board 公共牌</div>
+            <div class="board-row" id="board"></div>
+          </div>
+
+          <div class="bet-spots">
+            <div class="bet-spot" id="spot-ante" data-bet="ante">
+              <span class="bet-spot-name">ANTE</span>
+              <span class="bet-spot-amount" id="ante-amount">0</span>
+            </div>
+            <div class="bet-spot" id="spot-blind" data-bet="blind">
+              <span class="bet-spot-name">BLIND</span>
+              <span class="bet-spot-amount" id="blind-amount">0</span>
+            </div>
+            <div class="bet-spot" id="spot-play" data-bet="play">
+              <span class="bet-spot-name">PLAY</span>
+              <span class="bet-spot-amount" id="play-amount">0</span>
+            </div>
+            <div class="bet-spot" id="spot-trips" data-bet="trips">
+              <span class="bet-spot-name">TRIPS</span>
+              <span class="bet-spot-amount" id="trips-amount">0</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="zone-label">Player 玩家</div>
+            <div class="hand-row" id="player-hand"></div>
+          </div>
+
+          <div class="controls-dock">
+            <div class="bet-panel">
+              <span class="field-label">Ante</span>
+              <input type="number" id="ante-input" min="1" step="1" value="10" />
+              <div class="chip-quick" data-target="ante-input">
+                <button type="button" class="chip-btn" data-amt="10">10</button>
+                <button type="button" class="chip-btn" data-amt="25">25</button>
+                <button type="button" class="chip-btn" data-amt="100">100</button>
+              </div>
+              <label class="field-label" style="display:flex;align-items:center;gap:4px;">
+                <input type="checkbox" id="trips-toggle" checked /> Trips
+              </label>
+              <span class="field-label">Trips $</span>
+              <input type="number" id="trips-input" min="0" step="1" value="20" />
+              <div class="chip-quick" data-target="trips-input">
+                <button type="button" class="chip-btn" data-amt="10">10</button>
+                <button type="button" class="chip-btn" data-amt="20">20</button>
+                <button type="button" class="chip-btn" data-amt="50">50</button>
+              </div>
+              <button type="button" id="deal-button" class="btn btn-gold">Deal 发牌</button>
+            </div>
+            <div class="action-row">
+              <button type="button" id="check-button" class="btn btn-check" disabled>Check</button>
+              <button type="button" id="play-4x-button" class="btn btn-gold" disabled>Play 4×</button>
+              <button type="button" id="play-3x-button" class="btn btn-gold" disabled>Play 3×</button>
+              <button type="button" id="play-2x-button" class="btn btn-gold" disabled>Play 2×</button>
+              <button type="button" id="play-1x-button" class="btn btn-gold" disabled>Play 1×</button>
+              <button type="button" id="fold-button" class="btn btn-fold" disabled>Fold</button>
+              <button type="button" id="next-hand-button" class="btn btn-outline" disabled>Next 下一局</button>
+            </div>
+            <div id="log" class="log-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="panel-card">
+          <h3>Statistics 统计</h3>
+          <div class="stat-row"><span>总局数</span><span id="stat-hands">0</span></div>
+          <div class="stat-row"><span>赢</span><span id="stat-wins">0</span></div>
+          <div class="stat-row"><span>平</span><span id="stat-pushes">0</span></div>
+          <div class="stat-row"><span>输</span><span id="stat-losses">0</span></div>
+          <div class="stat-row"><span>累计盈亏</span><span id="stat-net">0</span></div>
+        </div>
+        <div class="panel-card">
+          <h3>Recent 最近局</h3>
+          <div id="recent-hands" class="recent-list">
+            <div class="recent-item" style="opacity:0.5;">暂无记录</div>
+          </div>
+        </div>
+        <div class="panel-card">
+          <h3>Pay Table UTH-01</h3>
+          <div class="paytable">
+            <div class="paytable-row paytable-header"><span>Hand</span><span>Blind</span><span>Trips</span></div>
+            <div class="paytable-row"><span>Royal Flush</span><span>500:1</span><span>50:1</span></div>
+            <div class="paytable-row"><span>Straight Flush</span><span>50:1</span><span>40:1</span></div>
+            <div class="paytable-row"><span>Four of a Kind</span><span>10:1</span><span>30:1</span></div>
+            <div class="paytable-row"><span>Full House</span><span>3:1</span><span>9:1</span></div>
+            <div class="paytable-row"><span>Flush</span><span>3:2</span><span>7:1</span></div>
+            <div class="paytable-row"><span>Straight</span><span>1:1</span><span>4:1</span></div>
+            <div class="paytable-row"><span>Trips+</span><span>—</span><span>3:1</span></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="buyin-modal" class="modal-overlay">
+    <div class="modal">
+      <h2>Buy-in 补充筹码</h2>
+      <p>选择带入金额（虚拟筹码，仅供训练）。</p>
+      <div class="buyin-presets">
+        <button type="button" class="btn btn-gold buyin-preset" data-amt="200">+200</button>
+        <button type="button" class="btn btn-gold buyin-preset" data-amt="500">+500</button>
+        <button type="button" class="btn btn-gold buyin-preset" data-amt="1000">+1000</button>
+        <button type="button" class="btn btn-gold buyin-preset" data-amt="2000">+2000</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;justify-content:center;">
+        <span class="field-label">自定义</span>
+        <input type="number" id="buyin-custom" min="1" value="500" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="buyin-confirm" class="btn btn-gold">确认带入</button>
+        <button type="button" id="buyin-close" class="btn btn-outline">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settlement-modal" class="modal-overlay">
+    <div class="modal">
+      <h2>Hand Result 本局结果</h2>
+      <div class="settlement-detail">
+        <div id="settlement-delta" class="settlement-delta">0</div>
+      </div>
+      <p id="settlement-text"></p>
+      <div class="modal-actions">
+        <button type="button" id="settlement-close" class="btn btn-gold">继续 Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="uth-game.js"></script>
+</body>
+</html>
